@@ -1,4 +1,4 @@
-package org.example.randomstream;
+package org.example.randomstreammod1;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -8,9 +8,9 @@ import java.nio.file.Path;
  * Zadanie pkt 2 - wczytywanie ciągów (0/1) z plików .txt i sprawdzanie ich długości
  * (informacja o zbyt krotkim ciagu, obciecie / wybranie podciagu - extract).
  */
-public final class BitFile {
+public final class BitFile_2_6 {
 
-    private BitFile(){}
+    private BitFile_2_6(){}
 
     /**
      * Wczytanie ciagu bitow z pliku

@@ -1,4 +1,4 @@
-package org.example.randomstream;
+package org.example.randomstreammod1;
 
 import java.math.BigInteger;
 
@@ -6,9 +6,9 @@ import java.math.BigInteger;
  * Zadanie pkt 3 - szyfrator strumieniowy: klucz z generatora BBS, szyfrowanie
  * i deszyfrowanie to XOR bit po bicie (c = m XOR k, m = c XOR k).
  */
-public final class StreamCipher {
+public final class StreamCipher_3_7 {
 
-    private StreamCipher() {
+    private StreamCipher_3_7() {
     }
 
     public static String encrypt(String plainBits, BigInteger n, BigInteger a) {
@@ -20,7 +20,7 @@ public final class StreamCipher {
     }
 
     private static String crypt(String bits, BigInteger n, BigInteger a) {
-        BbsGenerator gen = new BbsGenerator(n, a);
+        BbsGenerator_1_3 gen = new BbsGenerator_1_3(n, a);
 
         // klucz o dokladnie takiej dlugosci jak wiadomosc
         String key = gen.nextBits(bits.length());

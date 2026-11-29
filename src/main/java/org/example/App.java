@@ -1,10 +1,10 @@
 package org.example;
 
-import org.example.randomstream.BbsGenerator;
-import org.example.randomstream.BitConverter;
-import org.example.randomstream.BitFile;
-import org.example.randomstream.BlumNumber;
-import org.example.randomstream.StreamCipher;
+import org.example.randomstreammod1.BbsGenerator_1_3;
+import org.example.randomstreammod1.BitConverter_6_7;
+import org.example.randomstreammod1.BitFile_2_6;
+import org.example.randomstreammod1.BlumNumber_1_3;
+import org.example.randomstreammod1.StreamCipher_3_7;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -85,11 +85,12 @@ public class App {
         }
         System.out.println("Generuje... (dla milionow bitow potrwa to kilka sekund)");
 
-        BlumNumber blum = BlumNumber.generate(512, random);
+        BlumNumber_1_3 blum = BlumNumber_1_3.generate(512, random);
         BigInteger a = blum.randomSeed(random);
-        BbsGenerator gen = new BbsGenerator(blum.getN(), a);
+        BbsGenerator_1_3 gen = new BbsGenerator_1_3(blum.getN(), a);
 
         current = gen.nextBits(length);
+//        current = "01".repeat(length / 2);
         currentLabel = "BBS";
         System.out.println("Wygenerowano " + length + " bitow (n ma "
                 + blum.getN().bitLength() + " bitow).");
@@ -105,7 +106,7 @@ public class App {
         if (path.isEmpty()) {
             throw new IllegalArgumentException("Nie podano sciezki.");
         }
-        current = BitFile.read(Path.of(path));
+        current = BitFile_2_6.read(Path.of(path));
         currentLabel = "plik " + path;
         System.out.println("Wczytano " + current.length() + " bitow.");
     }
@@ -117,7 +118,7 @@ public class App {
         if (path.isEmpty()) {
             path = "data/ciag.txt";
         }
-        BitFile.write(Path.of(path), current);
+        BitFile_2_6.write(Path.of(path), current);
         System.out.println("Zapisano " + current.length() + " bitow do " + path);
     }
 
@@ -127,7 +128,7 @@ public class App {
         requireCurrent();
         int offset = readInt("Pozycja startowa (liczona od 0) [0]: ", 0);
         int length = readInt("Dlugosc podciagu [20000]: ", 20000);
-        current = BitFile.extract(current, offset, length);
+        current = BitFile_2_6.extract(current, offset, length);
         currentLabel = currentLabel + " (podciag)";
         System.out.println("Biezacy ciag ma teraz " + current.length() + " bitow.");
     }
@@ -138,19 +139,25 @@ public class App {
         Main.printAll(current);
     }
 
+//    private void runFips() {
+//        requireCurrent();
+//        String brokenBits = "1".repeat(30) + current.substring(30);
+//        Main.printAll(brokenBits);
+//    }
+
     // szyfrowanie (pkt 3, 7)
     private void encrypt() {
         String text = readLine("Tekst do zaszyfrowania (Enter = przykladowy tekst 2500 znakow): ");
         if (text.isBlank()) {
             text = "Ala ma kota, a kot ma Ale. ".repeat(100).substring(0, 2500);
         }
-        String plainBits = BitConverter.textToBits(text);
+        String plainBits = BitConverter_6_7.textToBits(text);
 
-        BlumNumber blum = BlumNumber.generate(512, random);
+        BlumNumber_1_3 blum = BlumNumber_1_3.generate(512, random);
         cipherN = blum.getN();
         cipherA = blum.randomSeed(random);
 
-        lastCipherBits = StreamCipher.encrypt(plainBits, cipherN, cipherA);
+        lastCipherBits = StreamCipher_3_7.encrypt(plainBits, cipherN, cipherA);
 
         current = lastCipherBits;
         currentLabel = "szyfrogram";
@@ -164,8 +171,12 @@ public class App {
         if (lastCipherBits == null) {
             throw new IllegalStateException("Brak szyfrogramu - najpierw opcja 6.");
         }
-        String bits = StreamCipher.decrypt(lastCipherBits, cipherN, cipherA);
-        String text = BitConverter.bitsToText(bits);
+        String bits = StreamCipher_3_7.decrypt(lastCipherBits, cipherN, cipherA);
+
+//        char flippedBit = lastCipherBits.charAt(0) == '0' ? '1' : '0';
+//        String brokenCipher = flippedBit + lastCipherBits.substring(1);
+//        String bits = StreamCipher_3_7.decrypt(brokenCipher, cipherN, cipherA);
+        String text = BitConverter_6_7.bitsToText(bits);
         String preview = text.length() > 100 ? text.substring(0, 100) + "..." : text;
         System.out.println("Odszyfrowany tekst: " + preview);
     }

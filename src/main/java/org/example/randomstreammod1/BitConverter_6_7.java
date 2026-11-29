@@ -1,13 +1,13 @@
-package org.example.randomstream;
+package org.example.randomstreammod1;
 
 import java.nio.charset.StandardCharsets;
 
 /**
  * Tekst <-> ciag bitow (8 bitow na bajt, kodowanie UTF-8).
  */
-public final class BitConverter {
+public final class BitConverter_6_7 {
 
-    private BitConverter() {
+    private BitConverter_6_7() {
     }
 
     /** Tekst -> ciag bitow, od najstarszego bitu kazdego bajtu. */

@@ -1,10 +1,10 @@
-package org.example.randomstream;
+package org.example.randomstreammod1;
 import java.math.BigInteger;
 
 /**
  * Zadanie pkt 1 - generator ciągów binarnych BBS (BigInteger dla długich okresów).
  */
-public class BbsGenerator {
+public class BbsGenerator_1_3 {
 
     // n = p*g
     private final BigInteger n;
@@ -23,7 +23,7 @@ public class BbsGenerator {
      * @param a ziarno - losowa liczba wzglednie pierwsza z n
      */
 
-    public BbsGenerator(BigInteger n, BigInteger a){
+    public BbsGenerator_1_3(BigInteger n, BigInteger a){
 
         // a.gcd(n) - najwiekszy wspolny dzielnik
         if(!a.gcd(n).equals(BigInteger.ONE)){

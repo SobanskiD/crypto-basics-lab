@@ -1,4 +1,4 @@
-package org.example.randomstream;
+package org.example.randomstreammod1;
 
 import java.util.List;
 
@@ -10,7 +10,7 @@ import java.util.List;
  * Test pojedynczych bitów - liczymy ile jest jedynek w ciągu 20 000 bitów
  * Więcej niz 9725 i mniej niż 10275 jedynek jest normalna
  */
-public final class FipsTests {
+public final class FipsTests_2_5 {
 
     public static final int REQUIRED_LENGTH = 20000;
 
@@ -26,7 +26,7 @@ public final class FipsTests {
     // Seria dluga to seria o dlugosci 26 lub wiecej.
     private static final int LONG_RUN = 26;
 
-    private FipsTests() {
+    private FipsTests_2_5() {
     }
 
     private static void requireLength(String bits) {
@@ -34,14 +34,14 @@ public final class FipsTests {
             throw new IllegalArgumentException(
                     "Testy FIPS wymagaja dokladnie " + REQUIRED_LENGTH
                             + " bitow, a podano " + bits.length()
-                            + ". Uzyj BitFile.extract(...), zeby obciac lub wybrac podciag.");
+                            + ". Uzyj BitFile_2_6.extract(...), zeby obciac lub wybrac podciag.");
         }
     }
 
     /**
      * 1. Pojedyncze bity
      */
-    public static TestResult singleBitsTest(String bits) {
+    public static TestResult_2_5 singleBitsTest(String bits) {
         requireLength(bits);
 
         int ones = 0;
@@ -56,7 +56,7 @@ public final class FipsTests {
         String details = "n1 (liczba jedynek) = " + ones
                 + ", wymagane: 9725 < n1 < 10275";
 
-        return new TestResult("Test pojedynczych bitow", details, passed);
+        return new TestResult_2_5("Test pojedynczych bitow", details, passed);
     }
 
     /**
@@ -65,7 +65,7 @@ public final class FipsTests {
      * a dla dlugosci 6 i wiecej ok 156
      */
 
-    public static TestResult runsTest(String bits) {
+    public static TestResult_2_5 runsTest(String bits) {
         requireLength(bits);
 
         int[] zeroRuns = new int[7];
@@ -105,7 +105,7 @@ public final class FipsTests {
                     (zerosOk && onesOk) ? "OK" : "BLAD"));
         }
 
-        return new TestResult("Test serii", sb.toString(), passed);
+        return new TestResult_2_5("Test serii", sb.toString(), passed);
     }
 
     /**
@@ -113,7 +113,7 @@ public final class FipsTests {
      * Szukamy najdluzszego bloku identycznych bitow, jesli jest gdzies blok o ciagu 26 jedynek lub zer - ciąg odpada.
      * Najdluzsza seria ma ok 14-17 bitów.
      */
-    public static TestResult longRunTest(String bits) {
+    public static TestResult_2_5 longRunTest(String bits) {
         requireLength(bits);
 
         int longest = 1;
@@ -134,7 +134,7 @@ public final class FipsTests {
         String details = "najdluzsza seria = " + longest
                 + ", wymagane: brak serii o dlugosci >= " + LONG_RUN;
 
-        return new TestResult("Test dlugiej serii", details, passed);
+        return new TestResult_2_5("Test dlugiej serii", details, passed);
     }
 
     /**
@@ -144,7 +144,7 @@ public final class FipsTests {
      * w losowym ciagu 5000/16 = 312,5 jesli ktoras wypada zdecydowanie czesciej wzorzec jest widoczny
      */
 
-    public static TestResult pokerTest(String bits) {
+    public static TestResult_2_5 pokerTest(String bits) {
         requireLength(bits);
 
         int[] counts = new int[16];
@@ -165,11 +165,11 @@ public final class FipsTests {
 
         String details = String.format("X = %.2f, wymagane: 2.16 < X < 46.17", x);
 
-        return new TestResult("Test pokerowy", details, passed);
+        return new TestResult_2_5("Test pokerowy", details, passed);
     }
 
 
-    public static List<TestResult> runAll(String bits) {
+    public static List<TestResult_2_5> runAll(String bits) {
         return List.of(
                 singleBitsTest(bits),
                 runsTest(bits),

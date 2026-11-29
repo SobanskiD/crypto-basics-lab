@@ -1,4 +1,4 @@
-package org.example.randomstream;
+package org.example.randomstreammod1;
 
 import java.math.BigInteger;
 import java.security.SecureRandom;
@@ -10,13 +10,13 @@ import java.security.SecureRandom;
  *  Używamy SecureRandom bo bierze on losowość z systemu operacyjnego
  */
 
-public class BlumNumber {
+public class BlumNumber_1_3 {
 
     private final BigInteger p;
     private final BigInteger q;
     private final BigInteger n;
 
-    private BlumNumber(BigInteger p, BigInteger q){
+    private BlumNumber_1_3(BigInteger p, BigInteger q){
         this.p = p;
         this.q = q;
         this.n = p.multiply(q);
@@ -28,7 +28,7 @@ public class BlumNumber {
      * @param random
      */
 
-    public static BlumNumber generate(int bitsPerPrime, SecureRandom random){
+    public static BlumNumber_1_3 generate(int bitsPerPrime, SecureRandom random){
         BigInteger p = randomBlumPrime(bitsPerPrime, random);
         BigInteger q = randomBlumPrime(bitsPerPrime, random);
 
@@ -36,7 +36,7 @@ public class BlumNumber {
             q = randomBlumPrime(bitsPerPrime, random);
         }
 
-        return new BlumNumber(p,q);
+        return new BlumNumber_1_3(p,q);
     }
 
     private static BigInteger randomBlumPrime(int bits,SecureRandom random){
