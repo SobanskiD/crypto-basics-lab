@@ -102,18 +102,33 @@ public class VisualCryptoApp_2_3 {
     }
 
     private static void printTheoreticalLecture() {
-        System.out.println("         Modul 5: Kryptografia wizualna");
+        System.out.println("Modul 5: Kryptografia wizualna - Specyfikacja i Teoria (INFO)");
         System.out.println("""
-        1. Istota schematu progowego (2, 2) Naora-Shamira:
-           Kryptografia wizualna to unikalny rodzaj dzielenia sekretu, w ktorym
-           dekodowanie wiadomosci nie wymaga ZADNEGO komputera ani obliczen arytmetycznych.
-           Deszyfrowanie wykonuje bezposrednio ludzki aparat wzrokowy poprzez fizyczne
-           nalozenie na siebie dwoch przezroczystych folii (udzialow).
+        1. Opis algorytmu (schemat progowy 2-z-2 Naora-Shamira):
+           Kryptografia wizualna umozliwia podzial obrazu czarno-bialego na 2 udzialy (folie).
+           Zadna pojedyncza folia nie ujawnia chocby 1 bitu informacji o obrazie (jest losowym szumem).
+           Rekonstrukcja sekretu odbywa sie bez uzycia komputera, bezposrednio przez ludzkie oko
+           poprzez fizyczne nalozenie na siebie dwoch przezroczystych folii (optyczna operacja OR).
            
-        2. Mechanizm podzialu na subpiksele (2x2):
-           Kazdy piksel obrazu zrodlowego zastepowany jest macierza 2x2 subpikseli.
-           Dla bialego piksela oba udzialy maja identyczny wzorzec (50% czerni po nalozeniu).
-           Dla czarnego piksela udzial 2 ma wzorzec odwrocony (100% czerni po nalozeniu).
+           Podzial na subpiksele (2x2):
+           Kazdy piksel sekretu rozszerzany jest do bloku 2x2 subpikseli (rozmiar udzialu rosnie 2-krotnie):
+           - BIALY piksel: oba udzialy otrzymuja TEN SAM losowy wzorzec 2 czarnych i 2 bialych klockow.
+             Po nalozeniu (OR) widac 2 czarne kropki (50% czerni -> oko odbiera jako tlo jasne).
+           - CZARNY piksel: udzial 2 otrzymuje ODWROCENIE (negacje) wzorca z udzialu 1.
+             Po nalozeniu (OR) widac 4 czarne kropki (100% czerni -> oko odbiera jako pelna czern).
+             
+        2. Specyfikacja zalozen (Pkt 2 ze specyfikacji):
+           - Dane wejsciowe: Obraz rastrowy czarno-bialy (lub tekst konwertowany na grafike), format PNG/JPEG/BMP.
+           - Obsluga przezroczystosci (Alpha): Piksele przezroczyste traktowane sa jako biale tlo.
+           - Rozmiar danych: Dowolny wymiar NxM (udzialy oraz rekonstrukcja maja wymiary 2Nx2M).
+           - Format danych wyjsciowych: Bezstratny format PNG (udzial1.png, udzial2.png, zlozone_rekonstrukcja.png).
+           - Ograniczenia: Wersja najprostsza (2 udzialy bez korekcji formatu, zachowanie zaszumienia tla 50%).
+           - Srodowisko programistyczne: Java 21, pakiet java.awt.image, javax.imageio.
+           
+        3. Pomoc i obsluga bledow:
+           - Walidacja istnienia i poprawnosci formatu plikow graficznych.
+           - Weryfikacja zgodnosci wymiarow obu skladanych udzialow przed nalozeniem.
+           - Zabezpieczenie przed brakiem plikow i nieprawidlowymi wspolrzednymi.
         """);
     }
 }

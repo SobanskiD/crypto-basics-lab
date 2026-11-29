@@ -6,6 +6,7 @@ package org.example.stegomod4;
 public class Metrics_6_7 {
 
     public record MetricsResult(
+            String mode,
             int totalPixels,
             int modifiedPixels,
             double modifiedPercentage,
@@ -17,13 +18,13 @@ public class Metrics_6_7 {
         public String toString() {
             String psnrStr = Double.isInfinite(psnrDb) ? "Nieskonczonosc (obrazy identyczne)" : String.format("%.2f dB", psnrDb);
             return String.format(
-                    "--- Metryki jakosci obrazu (8-bit Gray: Oryginal vs Steganogram) ---\n" +
-                    "• Zmienione piksele: %d z %d (%.2f%% calosci)\n" +
-                    "• Maksymalna zmiana jasnosci: %d (w skali 0..255)\n" +
+                    "--- Metryki jakosci obrazu (%s: Oryginal vs Steganogram) ---\n" +
+                    "• Zmienione probki (piksel x kanal): %d z %d (%.2f%% calosci)\n" +
+                    "• Maksymalna zmiana wartosci kanalu: %d (w skali 0..255)\n" +
                     "• Sredni blad kwadratowy (MSE): %.6f\n" +
                     "• Stosunek sygnalu do szumu (PSNR): %s\n" +
                     "• Ocena percepcyjna: %s",
-                    modifiedPixels, totalPixels, modifiedPercentage,
+                    mode, modifiedPixels, totalPixels, modifiedPercentage,
                     maxDifference, mse, psnrStr,
                     evaluateQuality(psnrDb)
             );
@@ -46,19 +47,23 @@ public class Metrics_6_7 {
         if (original.getWidth() != stego.getWidth() || original.getHeight() != stego.getHeight()) {
             throw new IllegalArgumentException("Wymiary porownywanych obrazow musza byc identyczne!");
         }
+        if (original.getChannels() != stego.getChannels()) {
+            throw new IllegalArgumentException("Oba obrazy musza miec ten sam tryb (szarosc / RGB)!");
+        }
 
         int width = original.getWidth();
         int height = original.getHeight();
-        int totalPixels = width * height;
+        int channels = original.getChannels();
+        int totalPixels = width * height * channels; // liczba probek (piksel x kanal)
 
         int modifiedPixels = 0;
         int maxDiff = 0;
         double sumSquaredErrors = 0.0;
 
         for (int y = 0; y < height; y++) {
-            for (int x = 0; x < width; x++) {
-                int s1 = original.getPixelSample(x, y);
-                int s2 = stego.getPixelSample(x, y);
+            for (int x = 0; x < width; x++) for (int c = 0; c < channels; c++) {
+                int s1 = original.getPixelSample(x, y, c);
+                int s2 = stego.getPixelSample(x, y, c);
 
                 int diff = Math.abs(s1 - s2);
                 if (diff != 0) {
@@ -70,7 +75,7 @@ public class Metrics_6_7 {
             }
         }
 
-        // MSE w skali szarosci: suma kwadratow bledow / liczba pikseli
+        // MSE: suma kwadratow bledow / liczba probek (piksel x kanal)
         double mse = sumSquaredErrors / (double) totalPixels;
 
         // PSNR = 10 * log10(255^2 / MSE)
@@ -83,6 +88,6 @@ public class Metrics_6_7 {
 
         double modPercent = ((double) modifiedPixels / (double) totalPixels) * 100.0;
 
-        return new MetricsResult(totalPixels, modifiedPixels, modPercent, maxDiff, mse, psnrDb);
+        return new MetricsResult(channels == 3 ? "24-bit RGB" : "8-bit Gray", totalPixels, modifiedPixels, modPercent, maxDiff, mse, psnrDb);
     }
 }

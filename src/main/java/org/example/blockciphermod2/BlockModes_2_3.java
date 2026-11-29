@@ -5,8 +5,6 @@ import javax.crypto.spec.SecretKeySpec;
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
 
-
-
 public class BlockModes_2_3 {
 
     public static final int BLOCK_SIZE = 16;

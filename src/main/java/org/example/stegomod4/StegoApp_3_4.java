@@ -71,15 +71,14 @@ public class StegoApp_3_4 {
 
             CarrierImage_3_5_8 stego = embedder.embed(carrier, frame);
 
-            System.out.print("Podaj sciezke do zapisu steganogramu (np. stego.png): ");
+            System.out.print("Podaj sciezke do zapisu steganogramu (np. stego.bmp) [ENTER = stego_output.bmp]: ");
             String outPath = scanner.nextLine().trim();
-            if (outPath.isEmpty()) outPath = "stego_output.png";
+            if (outPath.isEmpty()) outPath = "stego_output.bmp";
 
             File outFile = new File(outPath);
-            stego.saveToFile(outFile, "png");
+            stego.saveToFile(outFile);
             System.out.println("SUKCES! Wiadomosc zostala pomyslnie osadzona w: " + outFile.getAbsolutePath());
 
-            // Automatyczne wyswietlenie jakosci
             Metrics_6_7.MetricsResult res = Metrics_6_7.compare(carrier, stego);
             System.out.println(res);
 
@@ -193,7 +192,8 @@ public class StegoApp_3_4 {
            [N+8..N+11] CRC32 (4 bajty): suma kontrolna IEEE 802.3 weryfikujaca integralnosc danych
 
         6. ZABEZPIECZENIE POJEMNOSCI (FAIL-FAST):
-           • Pojemnosc surowa nosnika: C_raw = Szerokosc * Wysokosc * 3 * bity_LSB / 8 [bajtow].
+           • Pojemnosc surowa nosnika: C_raw = Szerokosc * Wysokosc * kanaly * bity_LSB / 8 [bajtow]
+             (kanaly = 3 dla kolorowego 24-bit RGB, 1 dla 8-bit szarosci).
            • Pojemnosc uzyteczna: C_usable = C_raw - 12 bajtow narzutu ramki.
            • Jesli rozmiar wiadomosci przekracza C_raw, klasa Capacity_3 natychmiast rzuca wyjatek
              CapacityExceededException, nie modyfikujac ani jednego bajtu obrazu.
@@ -204,7 +204,8 @@ public class StegoApp_3_4 {
            • Wynik PSNR > 40 dB uwazany jest w literaturze naukowej za prog pelnej niewykrywalnosci percepcyjnej.
 
         8. OGRANICZENIA I FORMATY NOSNIKA:
-           • Nosnik musi byc bezstratny: PNG lub BMP.
+           • Nosnik musi byc bezstratny: PNG lub BMP. Steganogram zapisywany jest jako BMP
+             (24-bit dla koloru, 8-bit dla szarosci, 32-bit gdy obraz ma przezroczystosc).
            • Kompresja stratna (JPEG) dziala w dziedzinie czestotliwosci (transformata DCT) i zeruje bity LSB,
              co nieodwracalnie niszczy steganogram (co nasza suma CRC32 natychmiast wykryje i zglosi).
         """);

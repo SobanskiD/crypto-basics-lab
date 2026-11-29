@@ -75,15 +75,33 @@ public class StegoDemo_6 {
                 System.out.println("  Wynik testu: sukces, komunikat: " + e.getMessage());
             }
 
-            System.out.println("\nTest 7: Zapis steganogramu do pliku PNG i ponowny odczyt z dysku...");
-            File tempStegoFile = File.createTempFile("stego_demo_", ".png");
-            stego1.saveToFile(tempStegoFile, "png");
+            System.out.println("\nTest 7: Zapis steganogramu do pliku BMP i ponowny odczyt z dysku...");
+            File tempStegoFile = File.createTempFile("stego_demo_", ".bmp");
+            stego1.saveToFile(tempStegoFile);
             System.out.println("  Zapisano steganogram: " + tempStegoFile.getAbsolutePath());
 
             CarrierImage_3_5_8 reloadedImage = CarrierImage_3_5_8.loadFromFile(tempStegoFile);
             MessageFrame_3 reloadedFrame = extractor1.extract(reloadedImage);
             System.out.println("  Odczytano z pliku   : " + reloadedFrame.toText());
             tempStegoFile.deleteOnExit();
+
+            System.out.println("\nTest 8: Kolorowy nosnik 24-bit RGB (LSB w kanalach R, G, B) + zapis BMP...");
+            java.awt.image.BufferedImage colorImg = new java.awt.image.BufferedImage(200, 200, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            for (int y = 0; y < 200; y++) {
+                for (int x = 0; x < 200; x++) {
+                    colorImg.setRGB(x, y, (x * 255 / 199) << 16 | (y * 255 / 199) << 8 | ((x + y) * 255 / 398));
+                }
+            }
+            CarrierImage_3_5_8 colorCarrier = new CarrierImage_3_5_8(colorImg);
+            System.out.println("  " + Capacity_3.calculate(colorCarrier, 1));
+            CarrierImage_3_5_8 colorStego = embedderPrng.embed(colorCarrier, frame);
+            File tempColorFile = File.createTempFile("stego_demo_rgb_", ".bmp");
+            colorStego.saveToFile(tempColorFile);
+            CarrierImage_3_5_8 reloadedColor = CarrierImage_3_5_8.loadFromFile(tempColorFile);
+            System.out.println("  Kolorowy po odczycie z BMP: " + reloadedColor.isColor());
+            System.out.println("  Odczytano z pliku   : " + extractorGood.extract(reloadedColor).toText());
+            System.out.println(Metrics_6_7.compare(colorCarrier, reloadedColor));
+            tempColorFile.deleteOnExit();
 
             System.out.println("\nWszystkie testy steganografii zakonczone pomyslnie.");
 

@@ -56,7 +56,6 @@ public class BlockCipherApp_3_4_10 {
 
             for (BlockModes_2_3.Mode m : BlockModes_2_3.Mode.values()) {
                 byte[] enc = engine.encrypt(m, plain, iv);
-//                enc[5] ^= 0xFF;
                 byte[] dec = engine.decrypt(m, enc, iv);
                 System.out.println("Tryb " + m + " | Szyfrogram:");
                 System.out.println(BlockFormatter_5.toHexFormattedBlocks(enc));

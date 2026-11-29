@@ -8,13 +8,10 @@ import java.security.SecureRandom;
 
 public class VisualSecretSharing_1_2_4 {
 
+    // dwa udzialy, kazdy piksel -> 2 subpiksele (poziomo)
     private static final int[][] PATTERNS = {
-            {1, 1, 0, 0},
-            {0, 0, 1, 1},
-            {1, 0, 1, 0},
-            {0, 1, 0, 1},
-            {1, 0, 0, 1},
-            {0, 1, 1, 0}
+            {1, 0},
+            {0, 1}
     };
 
     private static final SecureRandom RNG = new SecureRandom();
@@ -26,7 +23,7 @@ public class VisualSecretSharing_1_2_4 {
         int height = original.getHeight();
 
         int outWidth = width * 2;
-        int outHeight = height * 2;
+        int outHeight = height;
 
         BufferedImage share1 = new BufferedImage(outWidth, outHeight, BufferedImage.TYPE_INT_RGB);
         BufferedImage share2 = new BufferedImage(outWidth, outHeight, BufferedImage.TYPE_INT_RGB);
@@ -42,14 +39,14 @@ public class VisualSecretSharing_1_2_4 {
                 if (!isBlack) {
                     p2 = p1;
                 } else {
-                    p2 = new int[4];
-                    for (int i = 0; i < 4; i++) {
+                    p2 = new int[2];
+                    for (int i = 0; i < 2; i++) {
                         p2[i] = (p1[i] == 1) ? 0 : 1;
                     }
                 }
 
-                setSubpixels(share1, x * 2, y * 2, p1);
-                setSubpixels(share2, x * 2, y * 2, p2);
+                setSubpixels(share1, x * 2, y, p1);
+                setSubpixels(share2, x * 2, y, p2);
             }
         }
 
@@ -98,6 +95,12 @@ public class VisualSecretSharing_1_2_4 {
 
     private static boolean isPixelBlack(BufferedImage img, int x, int y) {
         int rgb = img.getRGB(x, y);
+        int alpha = (rgb >> 24) & 0xFF;
+
+        if (alpha < 128) {
+            return false;
+        }
+
         int r = (rgb >> 16) & 0xFF;
         int g = (rgb >> 8) & 0xFF;
         int b = rgb & 0xFF;
@@ -106,12 +109,9 @@ public class VisualSecretSharing_1_2_4 {
     }
 
     private static void setSubpixels(BufferedImage target, int startX, int startY, int[] subpixels) {
-        int[][] coords = {{0, 0}, {1, 0}, {0, 1}, {1, 1}};
-        for (int i = 0; i < 4; i++) {
-            int px = startX + coords[i][0];
-            int py = startY + coords[i][1];
+        for (int i = 0; i < 2; i++) {
             int color = (subpixels[i] == 1) ? 0x000000 : 0xFFFFFF;
-            target.setRGB(px, py, color);
+            target.setRGB(startX + i, startY, color);
         }
     }
 }

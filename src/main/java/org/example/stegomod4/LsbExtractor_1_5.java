@@ -26,11 +26,10 @@ public class LsbExtractor_1_5 {
     }
 
     public MessageFrame_3 extract(CarrierImage_3_5_8 stegoImage) throws StegoException_3_4 {
-        int width = stegoImage.getWidth();
-        int totalPixels = stegoImage.getTotalPixels();
-        int[] pixelOrder = PixelSequence_2_3.generateOrder(totalPixels, order, passwordKey);
+        int totalSamples = stegoImage.getTotalSamples();
+        int[] sampleOrder = PixelSequence_2_3.generateOrder(totalSamples, order, passwordKey);
 
-        BitReader bitReader = new BitReader(stegoImage, pixelOrder, width, bitsPerPixel);
+        BitReader bitReader = new BitReader(stegoImage, sampleOrder, bitsPerPixel);
 
         byte[] headerBytes = bitReader.readBytes(MessageFrame_3.HEADER_SIZE_BYTES);
 
@@ -43,7 +42,7 @@ public class LsbExtractor_1_5 {
         headerBuf.getInt();
         int payloadLength = headerBuf.getInt();
 
-        if (payloadLength < 0 || payloadLength > stegoImage.getTotalPixels()) {
+        if (payloadLength < 0 || payloadLength > stegoImage.getTotalSamples()) {
             throw new StegoException_3_4("Nieprawidlowa lub uszkodzona dlugosc wiadomosci w naglowku: " + payloadLength);
         }
 
@@ -59,29 +58,24 @@ public class LsbExtractor_1_5 {
 
     private static class BitReader {
         private final CarrierImage_3_5_8 image;
-        private final int[] pixelOrder;
-        private final int width;
+        private final int[] sampleOrder;
         private final int bitsPerPixel;
         private final int bitMask;
 
         private int pixelStep = 0;
 
-        public BitReader(CarrierImage_3_5_8 image, int[] pixelOrder, int width, int bitsPerPixel) {
+        public BitReader(CarrierImage_3_5_8 image, int[] sampleOrder, int bitsPerPixel) {
             this.image = image;
-            this.pixelOrder = pixelOrder;
-            this.width = width;
+            this.sampleOrder = sampleOrder;
             this.bitsPerPixel = bitsPerPixel;
             this.bitMask = (1 << bitsPerPixel) - 1;
         }
 
         private int nextPixelChunk() throws StegoException_3_4 {
-            if (pixelStep >= pixelOrder.length) {
+            if (pixelStep >= sampleOrder.length) {
                 throw new StegoException_3_4("Nieoczekiwany koniec obrazu podczas odczytu danych steganograficznych.");
             }
-            int pixelIdx = pixelOrder[pixelStep++];
-            int x = pixelIdx % width;
-            int y = pixelIdx / width;
-            int sample = image.getPixelSample(x, y);
+            int sample = image.getSample(sampleOrder[pixelStep++]);
             return sample & bitMask;
         }
 

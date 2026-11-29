@@ -10,6 +10,7 @@ public class Capacity_3 {
             int imageWidth,
             int imageHeight,
             int totalPixels,
+            int channels,
             int bitsPerPixel,
             long rawCapacityBits,
             long rawCapacityBytes,
@@ -18,8 +19,9 @@ public class Capacity_3 {
         @Override
         public String toString() {
             return String.format(
-                    "Pojemnosc nosnika (8-bit Gray): %dx%d (%d pikseli) | LSB: %d bit/piksel | " +
+                    "Pojemnosc nosnika (%s): %dx%d (%d pikseli) | LSB: %d bit/kanal | " +
                     "Surowy bufor: %d bajtow | Maksymalna tresc (payload): %d bajtow (%.2f KB)",
+                    channels == 3 ? "24-bit RGB" : "8-bit Gray",
                     imageWidth, imageHeight, totalPixels, bitsPerPixel,
                     rawCapacityBytes, usablePayloadBytes, usablePayloadBytes / 1024.0
             );
@@ -55,12 +57,12 @@ public class Capacity_3 {
         int h = image.getHeight();
         int totalPixels = image.getTotalPixels();
 
-        long rawBits = (long) totalPixels * bitsPerPixel;
+        long rawBits = (long) image.getTotalSamples() * bitsPerPixel;
         long rawBytes = rawBits / 8;
         long usablePayloadBytes = Math.max(0, rawBytes - MessageFrame_3.OVERHEAD_BYTES);
 
         return new CapacityInfo(
-                w, h, totalPixels, bitsPerPixel,
+                w, h, totalPixels, image.getChannels(), bitsPerPixel,
                 rawBits, rawBytes, usablePayloadBytes
         );
     }

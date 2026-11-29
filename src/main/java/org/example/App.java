@@ -14,6 +14,8 @@ import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class App {
+    // raport z nista
+    // porownanie z kolegami
 
     private final Scanner scanner = new Scanner(System.in);
     private final SecureRandom random = new SecureRandom();
